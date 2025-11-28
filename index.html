@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>60 CÂU HỎI TRẮC NGHIỆM MÔ HỌC: MÔ CƠ - TẬP 2</title>
+    <style>
+        /* Định dạng chung */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f7f6;
+        }
+
+        .quiz-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 25px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #8B0000; /* Màu đỏ đậm cho mô cơ */
+            text-align: center;
+            border-bottom: 3px solid #8B0000;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+        
+        /* ------------------------------------------------------------- */
+        /* CSS GRID CHO BỐ CỤC 2 CỘT (CÂU HỎI VÀ MỤC LỤC) */
+        /* ------------------------------------------------------------- */
+        .quiz-grid-wrapper {
+            display: grid;
+            grid-template-columns: 4fr 1fr; /* Cột nội dung quiz (4 phần) và Mục lục (1 phần) */
+            gap: 30px;
+        }
+        
+        /* ------------------------------------------------------------- */
+        /* MỤC LỤC CÂU HỎI (SIDEBAR) - BOX THỨ TỰ CÂU HỎI + NỘP BÀI */
+        /* ------------------------------------------------------------- */
+        #sidebar-index {
+            padding: 15px;
+            background-color: #ffe0b2; /* Màu cam nhạt cho sidebar */
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            /* 💡 Giữ Mục lục cố định khi cuộn trang */
+            position: sticky; 
+            top: 20px; 
+            max-height: calc(100vh - 40px); /* Giới hạn chiều cao */
+            overflow-y: auto; /* Cho phép cuộn nếu quá dài */
+        }
+
+        #sidebar-index h4 {
+            margin-top: 0;
+            color: #8B0000;
+            border-bottom: 1px solid #ffcc80;
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 1.1em;
+        }
+
+        .index-grid {
+            /* Sắp xếp các số thứ tự theo dạng lưới (Grid) */
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(30px, 1fr)); 
+            gap: 6px;
+        }
+
+        .index-item {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 30px;
+            height: 30px;
+            text-decoration: none;
+            color: #495057;
+            background-color: #fff3e0;
+            border: 1px solid #ffab40;
+            border-radius: 4px;
+            font-weight: 600;
+            transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+            font-size: 0.85em;
+        }
+
+        .index-item:hover {
+            background-color: #8B0000;
+            color: white;
+            border-color: #8B0000;
+        }
+
+        /* Trạng thái đã trả lời */
+        .index-item.answered {
+            background-color: #ffb74d; /* Màu cam */
+            color: white;
+            border-color: #ff9800;
+        }
+
+        /* Trạng thái sau khi chấm điểm - ĐÚNG */
+        .index-item.correct-idx {
+            background-color: #4CAF50; /* Xanh lá cây */
+            color: white;
+            border-color: #4CAF50;
+        }
+
+        /* Trạng thái sau khi chấm điểm - SAI */
+        .index-item.incorrect-idx {
+            background-color: #F44336; /* Đỏ */
+            color: white;
+            border-color: #F44336;
+        }
+        
+        /* ------------------------------------------------------------- */
+        /* STYLES CHO CÂU HỎI */
+        /* ------------------------------------------------------------- */
+        .question-block {
+            margin-bottom: 25px;
+            padding: 18px;
+            border-left: 5px solid #8B0000;
+            background-color: #fff9f6;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .question-block h3 {
+            color: #333;
+            margin-top: 0;
+            font-size: 1.15em;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .choices-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 10px; 
+        }
+        
+        .choice-option {
+            display: flex; 
+            align-items: flex-start;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+            line-height: 1.5;
+            font-size: 1em;
+        }
+
+        .choice-option input[type="radio"] {
+            flex-shrink: 0; 
+            margin-top: 3px; 
+            margin-right: 10px;
+            transform: scale(1.1);
+        }
+
+        .choice-option:hover {
+            background-color: #f1f8e9;
+            border-color: #689f38;
+        }
+
+        /* Định dạng cho kết quả (JavaScript) */
+        .correct {
+            background-color: #e8f5e9 !important;
+            border-color: #4CAF50 !important;
+            font-weight: bold;
+        }
+
+        .incorrect {
+            background-color: #ffebee !important;
+            border-color: #F44336 !important;
+        }
+        
+        #results-container {
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 3px solid #8B0000;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            display: none; /* Ban đầu ẩn */
+            background-color: #fff3e0;
+        }
+        
+        .submit-button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: #8B0000;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            margin-top: 0; /* Đặt lại margin để phù hợp với sidebar */
+            margin-bottom: 20px;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+
+        .submit-button:hover {
+            background-color: #6a0000;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h1>60 CÂU HỎI TRẮC NGHIỆM MÔ HỌC: MÔ CƠ - TẬP 2</h1>
+    <p style="text-align: center; color: #555;"><em>(Cấu trúc siêu vi, Cơ chế co cơ nâng cao, Phân loại sợi cơ, Bệnh lý)</em></p>
+
+    <div class="quiz-grid-wrapper">
+
+        <div id="main-content">
+            
+            <form id="quizForm">
+            
+            <h2 style="color: #6a0000; border-bottom: 1px dashed #6a0000; padding-bottom: 5px;">I. Cơ Vân (Cấu trúc & Cơ chế chi tiết)</h2>
+
+            <div class="question-block" data-answer="A" id="q1">
+                <h3>Câu 1. Protein nào đóng vai trò liên kết sợi Actin với Vạch Z trong Sarcomere?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question1" value="A"> A. Alpha-actinin</label>
+                    <label class="choice-option"><input type="radio" name="question1" value="B"> B. Desmin</label>
+                    <label class="choice-option"><input type="radio" name="question1" value="C"> C. Tropomyosin</label>
+                    <label class="choice-option"><input type="radio" name="question1" value="D"> D. Myoglobin</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="C" id="q2">
+                <h3>Câu 2. Phức hợp Troponin trong cơ vân bao gồm những tiểu đơn vị nào?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question2" value="A"> A. Troponin T và Troponin I</label>
+                    <label class="choice-option"><input type="radio" name="question2" value="B"> B. Troponin T và Troponin C</label>
+                    <label class="choice-option"><input type="radio" name="question2" value="C"> C. Troponin T, I, và C</label>
+                    <label class="choice-option"><input type="radio" name="question2" value="D"> D. Troponin A và B</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="B" id="q3">
+                <h3>Câu 3. Trong chu kỳ co cơ vân, đầu Myosin gắn vào vị trí nào trên sợi cơ mỏng (Actin)?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question3" value="A"> A. Vị trí gắn Troponin</label>
+                    <label class="choice-option"><input type="radio" name="question3" value="B"> B. Vị trí gắn Myosin (trên Actin)</label>
+                    <label class="choice-option"><input type="radio" name="question3" value="C"> C. Vị trí gắn Titin</label>
+                    <label class="choice-option"><input type="radio" name="question3" value="D"> D. Vị trí gắn Tropomyosin</label>
+                </div>
+            </div>
+            
+            <div class="question-block" data-answer="C" id="q4">
+                <h3>Câu 4. Trạng thái "Co cứng" (Rigor state) trong chu kỳ co cơ xảy ra khi nào?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question4" value="A"> A. ATP vừa gắn vào Myosin</label>
+                    <label class="choice-option"><input type="radio" name="question4" value="B"> B. Ca2+ mới được giải phóng</label>
+                    <label class="choice-option"><input type="radio" name="question4" value="C"> C. Thiếu ATP, Myosin gắn chặt Actin</label>
+                    <label class="choice-option"><input type="radio" name="question4" value="D"> D. Tropomyosin rời khỏi vị trí</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="D" id="q5">
+                <h3>Câu 5. Protein nào có vai trò là "lò xo khổng lồ" giúp giữ tơ cơ dày (Myosin) cố định ở trung tâm Sarcomere?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question5" value="A"> A. Nebulin</label>
+                    <label class="choice-option"><input type="radio" name="question5" value="B"> B. Alpha-actinin</label>
+                    <label class="choice-option"><input type="radio" name="question5" value="C"> C. Desmin</label>
+                    <label class="choice-option"><input type="radio" name="question5" value="D"> D. Titin</label>
+                </div>
+            </div>
+            
+            <div class="question-block" data-answer="B" id="q6">
+                <h3>Câu 6. Khi Sarcomere co tối đa, vùng nào biến mất hoàn toàn?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question6" value="A"> A. Đoạn I</label>
+                    <label class="choice-option"><input type="radio" name="question6" value="B"> B. Vùng H</label>
+                    <label class="choice-option"><input type="radio" name="question6" value="C"> C. Đoạn A</label>
+                    <label class="choice-option"><input type="radio" name="question6" value="D"> D. Vạch Z</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="A" id="q7">
+                <h3>Câu 7. Chất dẫn truyền thần kinh được phóng thích tại Tấm vận động cơ vân là gì?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question7" value="A"> A. Acetylcholine</label>
+                    <label class="choice-option"><input type="radio" name="question7" value="B"> B. Norepinephrine</label>
+                    <label class="choice-option"><input type="radio" name="question7" value="C"> C. Serotonin</label>
+                    <label class="choice-option"><input type="radio" name="question7" value="D"> D. Dopamine</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="D" id="q8">
+                <h3>Câu 8. Sự phân cực lại (Repolarization) màng sợi cơ vân sau khi co cơ phụ thuộc chủ yếu vào sự di chuyển của ion nào?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question8" value="A"> A. Na+ đi vào</label>
+                    <label class="choice-option"><input type="radio" name="question8" value="B"> B. Ca2+ đi vào</label>
+                    <label class="choice-option"><input type="radio" name="question8" value="C"> C. Na+ đi ra</label>
+                    <label class="choice-option"><input type="radio" name="question8" value="D"> D. K+ đi ra</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="B" id="q9">
+                <h3>Câu 9. Sợi cơ vân loại IIa có đặc điểm về tốc độ co và chuyển hóa năng lượng như thế nào?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question9" value="A"> A. Co chậm, ưu tiên hô hấp hiếu khí</label>
+                    <label class="choice-option"><input type="radio" name="question9" value="B"> B. Co nhanh, bền mỏi vừa phải, ưu tiên cả hai loại hô hấp</label>
+                    <label class="choice-option"><input type="radio" name="question9" value="C"> C. Co nhanh, dễ mỏi, ưu tiên đường phân yếm khí</label>
+                    <label class="choice-option"><input type="radio" name="question9" value="D"> D. Co rất chậm, kỵ khí hoàn toàn</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="D" id="q10">
+                <h3>Câu 10. Đơn vị vận động (Motor Unit) trong mô cơ vân là gì?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question10" value="A"> A. Một bó sợi cơ</label>
+                    <label class="choice-option"><input type="radio" name="question10" value="B"> B. Tấm vận động và sợi cơ</label>
+                    <label class="choice-option"><input type="radio" name="question10" value="C"> C. Tất cả sợi cơ trong một bó</label>
+                    <label class="choice-option"><input type="radio" name="question10" value="D"> D. Một nơron vận động và tất cả sợi cơ mà nó chi phối</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="A" id="q11">
+                <h3>Câu 11. Bào quan nào trong sợi cơ vân có chức năng chính là dự trữ và giải phóng Ca2+?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question11" value="A"> A. Lưới cơ tương (Sarcoplasmic Reticulum)</label>
+                    <label class="choice-option"><input type="radio" name="question11" value="B"> B. Ti thể</label>
+                    <label class="choice-option"><input type="radio" name="question11" value="C"> C. Ống T (T-tubule)</label>
+                    <label class="choice-option"><input type="radio" name="question11" value="D"> D. Thể Golgi</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="B" id="q12">
+                <h3>Câu 12. Tế bào nào có vai trò chính trong việc tái tạo và sửa chữa sợi cơ vân bị tổn thương (dù khả năng này hạn chế)?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question12" value="A"> A. Nguyên bào sợi</label>
+                    <label class="choice-option"><input type="radio" name="question12" value="B"> B. Tế bào vệ tinh (Satellite Cell)</label>
+                    <label class="choice-option"><input type="radio" name="question12" value="C"> C. Đại thực bào</label>
+                    <label class="choice-option"><input type="radio" name="question12" value="D"> D. Tế bào cơ vân trưởng thành</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="C" id="q13">
+                <h3>Câu 13. Lớp mô liên kết nào chứa các mao mạch nuôi dưỡng trực tiếp từng sợi cơ riêng lẻ?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question13" value="A"> A. Ngoại cơ mạc</label>
+                    <label class="choice-option"><input type="radio" name="question13" value="B"> B. Chu cơ mạc</label>
+                    <label class="choice-option"><input type="radio" name="question13" value="C"> C. Nội cơ mạc (Endomysium)</label>
+                    <label class="choice-option"><input type="radio" name="question13" value="D"> D. Màng đáy</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="D" id="q14">
+                <h3>Câu 14. Vị trí nào trong sợi cơ vân cho phép sự truyền tín hiệu điện thế hoạt động từ màng tế bào vào sâu bên trong sợi cơ?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question14" value="A"> A. Nối khe</label>
+                    <label class="choice-option"><input type="radio" name="question14" value="B"> B. Ti thể</label>
+                    <label class="choice-option"><input type="radio" name="question14" value="C"> C. Túi nhỏ</label>
+                    <label class="choice-option"><input type="radio" name="question14" value="D"> D. Bộ ba (Triad)</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="A" id="q15">
+                <h3>Câu 15. Trong quá trình co cơ vân, độ dài của Đoạn A (A-band - chứa tơ cơ dày) thay đổi như thế nào?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question15" value="A"> A. Không đổi</label>
+                    <label class="choice-option"><input type="radio" name="question15" value="B"> B. Ngắn lại</label>
+                    <label class="choice-option"><input type="radio" name="question15" value="C"> C. Dài ra</label>
+                    <label class="choice-option"><input type="radio" name="question15" value="D"> D. Biến mất</label>
+                </div>
+            </div>
+
+            <h2 style="color: #6a0000; border-bottom: 1px dashed #6a0000; padding-bottom: 5px;">II. Cơ Tim (Cấu trúc & Cơ chế chi tiết)</h2>
+
+            <div class="question-block" data-answer="C" id="q16">
+                <h3>Câu 16. Đặc điểm hình thái cơ bản giúp phân biệt tế bào cơ tim với cơ vân là gì?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question16" value="A"> A. Nhiều nhân nằm ngoại vi</label>
+                    <label class="choice-option"><input type="radio" name="question16" value="B"> B. Không có vân ngang</label>
+                    <label class="choice-option"><input type="radio" name="question16" value="C"> C. Tế bào phân nhánh và có Đĩa xen (Intercalated discs)</label>
+                    <label class="choice-option"><input type="radio" name="question16" value="D"> D. Hình con thoi, nhân trung tâm</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="B" id="q17">
+                <h3>Câu 17. Tế bào cơ tim ở tâm nhĩ chứa các hạt bào tương (granules) nằm gần nhân, chứa hormone nào?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question17" value="A"> A. Aldosterone</label>
+                    <label class="choice-option"><input type="radio" name="question17" value="B"> B. ANP (Atrial Natriuretic Peptide)</label>
+                    <label class="choice-option"><input type="radio" name="question17" value="C"> C. Angiotensin</label>
+                    <label class="choice-option"><input type="radio" name="question17" value="D"> D. Vasopressin</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="A" id="q18">
+                <h3>Câu 18. Khoảng không gian giữa một Ống T (T-tubule) và **một** túi tận của lưới cơ tương trong cơ tim tạo thành cấu trúc nào?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question18" value="A"> A. Bộ đôi (Diad)</label>
+                    <label class="choice-option"><input type="radio" name="question18" value="B"> B. Bộ ba (Triad)</label>
+                    <label class="choice-option"><input type="radio" name="question18" value="C"> C. Vòng liên kết</label>
+                    <label class="choice-option"><input type="radio" name="question18" value="D"> D. Nối khe</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="D" id="q19">
+                <h3>Câu 19. Cơ chế co cơ tim được khởi phát như thế nào?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question19" value="A"> A. Ca2+ chỉ từ lưới cơ tương</label>
+                    <label class="choice-option"><input type="radio" name="question19" value="B"> B. ATP hoạt động bơm</label>
+                    <label class="choice-option"><input type="radio" name="question19" value="C"> C. Sự thay đổi pH nội bào</label>
+                    <label class="choice-option"><input type="radio" name="question19" value="D"> D. Ca2+ từ ngoài đi vào màng kích hoạt giải phóng Ca2+ từ lưới cơ tương (Ca2+-induced Ca2+ release)</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="C" id="q20">
+                <h3>Câu 20. Thành phần nào trong Đĩa xen chịu trách nhiệm neo sợi Actin vào màng tế bào, tạo ra sự liên kết cơ học chống lại lực căng?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question20" value="A"> A. Khe liên kết (Gap Junction)</label>
+                    <label class="choice-option"><input type="radio" name="question20" value="B"> B. Thể liên kết (Desmosome)</label>
+                    <label class="choice-option"><input type="radio" name="question20" value="C"> C. Vòng liên kết (Zonula Adherens)</label>
+                    <label class="choice-option"><input type="radio" name="question20" value="D"> D. Màng đáy</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="A" id="q21">
+                <h3>Câu 21. Cấu trúc nào trong hệ thống dẫn truyền tim có chức năng dẫn truyền xung điện nhanh nhất?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question21" value="A"> A. Bó His và Mạng lưới Purkinje</label>
+                    <label class="choice-option"><input type="radio" name="question21" value="B"> B. Nút xoang (SA node)</label>
+                    <label class="choice-option"><input type="radio" name="question21" value="C"> C. Nút nhĩ thất (AV node)</label>
+                    <label class="choice-option"><input type="radio" name="question21" value="D"> D. Tế bào cơ tim co bóp</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="D" id="q22">
+                <h3>Câu 22. Tế bào tạo nhịp chính (Pacemaker cells) tại Nút xoang nhĩ (SA node) còn được gọi là gì trong Mô học?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question22" value="A"> A. Tế bào Cơ Tim co bóp</label>
+                    <label class="choice-option"><input type="radio" name="question22" value="B"> B. Tế bào Dẫn truyền (Purkinje)</label>
+                    <label class="choice-option"><input type="radio" name="question22" value="C"> C. Tế bào Chuyển tiếp</label>
+                    <label class="choice-option"><input type="radio" name="question22" value="D"> D. Tế bào P (P cells)</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="B" id="q23">
+                <h3>Câu 23. Cơ tim, giống như cơ vân, có vân ngang là do sự sắp xếp có tổ chức của cấu trúc nào?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question23" value="A"> A. Thể đặc</label>
+                    <label class="choice-option"><input type="radio" name="question23" value="B"> B. Sarcomere</label>
+                    <label class="choice-option"><input type="radio" name="question23" value="C"> C. Vòng liên kết</label>
+                    <label class="choice-option"><input type="radio" name="question23" value="D"> D. Túi nhỏ (Caveolae)</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="C" id="q24">
+                <h3>Câu 24. Sự khác biệt về vị trí của Ống T (T-tubule) trong cơ tim so với cơ vân là gì?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question24" value="A"> A. Cơ tim: Ranh giới A-I; Cơ vân: Vạch Z</label>
+                    <label class="choice-option"><input type="radio" name="question24" value="B"> B. Cơ tim: Vùng H; Cơ vân: Vạch M</label>
+                    <label class="choice-option"><input type="radio" name="question24" value="C"> C. Cơ tim: Vạch Z; Cơ vân: Ranh giới A-I</label>
+                    <label class="choice-option"><input type="radio" name="question24" value="D"> D. Cả hai đều ở Ranh giới A-I</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="A" id="q25">
+                <h3>Câu 25. Tại sao cơ tim không bao giờ bị co cứng (tetany)?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question25" value="A"> A. Khoảng thời gian trơ (refractory period) rất dài</label>
+                    <label class="choice-option"><input type="radio" name="question25" value="B"> B. Không có hệ thống T-tubule</label>
+                    <label class="choice-option"><input type="radio" name="question25" value="C"> C. Thiếu Troponin</label>
+                    <label class="choice-option"><input type="radio" name="question25" value="D"> D. Nguồn cung cấp ATP không bao giờ cạn</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="B" id="q26">
+                <h3>Câu 26. Cấu trúc nào trong Đĩa xen giúp duy trì sự liên kết cơ học cực kỳ mạnh mẽ giữa các tế bào cơ tim?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question26" value="A"> A. Nối khe</label>
+                    <label class="choice-option"><input type="radio" name="question26" value="B"> B. Thể liên kết (Desmosome)</label>
+                    <label class="choice-option"><input type="radio" name="question26" value="C"> C. Túi nhỏ</label>
+                    <label class="choice-option"><input type="radio" name="question26" value="D"> D. Vòng liên kết</label>
+                </div>
+            </div>
+            
+            <div class="question-block" data-answer="D" id="q27">
+                <h3>Câu 27. Bào quan nào trong tế bào cơ tim chiếm tới 40% thể tích tế bào, phản ánh nhu cầu năng lượng cao?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question27" value="A"> A. Lưới cơ tương</label>
+                    <label class="choice-option"><input type="radio" name="question27" value="B"> B. Nhân</label>
+                    <label class="choice-option"><input type="radio" name="question27" value="C"> C. Tơ cơ</label>
+                    <label class="choice-option"><input type="radio" name="question27" value="D"> D. Ti thể (Mitochondria)</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="C" id="q28">
+                <h3>Câu 28. Lớp mô liên kết bao bọc từng tế bào cơ tim, cung cấp mạng lưới mao mạch nuôi dưỡng là gì?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question28" value="A"> A. Chu cơ mạc</label>
+                    <label class="choice-option"><input type="radio" name="question28" value="B"> B. Ngoại cơ mạc</label>
+                    <label class="choice-option"><input type="radio" name="question28" value="C"> C. Nội cơ mạc (Endomysium)</label>
+                    <label class="choice-option"><input type="radio" name="question28" value="D"> D. Màng đáy</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="A" id="q29">
+                <h3>Câu 29. Nguồn gốc phôi thai của các tế bào cơ tim là gì?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question29" value="A"> A. Trung bì (Mesoderm)</label>
+                    <label class="choice-option"><input type="radio" name="question29" value="B"> B. Ngoại bì</label>
+                    <label class="choice-option"><input type="radio" name="question29" value="C"> C. Nội bì</label>
+                    <label class="choice-option"><input type="radio" name="question29" value="D"> D. Ống thần kinh</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="B" id="q30">
+                <h3>Câu 30. Khi cơ tim bị tổn thương (ví dụ: nhồi máu cơ tim), sự sửa chữa chủ yếu diễn ra như thế nào?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question30" value="A"> A. Tăng sinh mạnh mẽ tế bào cơ tim</label>
+                    <label class="choice-option"><input type="radio" name="question30" value="B"> B. Hình thành mô sẹo (xơ hóa) do nguyên bào sợi</label>
+                    <label class="choice-option"><input type="radio" name="question30" value="C"> C. Phân chia tế bào cơ tim tại chỗ</label>
+                    <label class="choice-option"><input type="radio" name="question30" value="D"> D. Hoạt hóa tế bào vệ tinh chuyên biệt</label>
+                </div>
+            </div>
+
+            <h2 style="color: #6a0000; border-bottom: 1px dashed #6a0000; padding-bottom: 5px;">III. Cơ Trơn (Cấu trúc & Cơ chế chi tiết)</h2>
+
+            <div class="question-block" data-answer="C" id="q31">
+                <h3>Câu 31. Tế bào cơ trơn có hệ thống tơ cơ mỏng (Actin) và tơ cơ dày (Myosin) nhưng thiếu cấu trúc nào điều hòa co cơ?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question31" value="A"> A. Actin</label>
+                    <label class="choice-option"><input type="radio" name="question31" value="B"> B. Calmodulin</label>
+                    <label class="choice-option"><input type="radio" name="question31" value="C"> C. Troponin</label>
+                    <label class="choice-option"><input type="radio" name="question31" value="D"> D. Myosin</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="A" id="q32">
+                <h3>Câu 32. Trong cơ chế co cơ trơn, enzyme nào phosphoryl hóa chuỗi nhẹ Myosin để bắt đầu co cơ?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question32" value="A"> A. MLCK (Myosin Light Chain Kinase)</label>
+                    <label class="choice-option"><input type="radio" name="question32" value="B"> B. Myosin Phosphatase</label>
+                    <label class="choice-option"><input type="radio" name="question32" value="C"> C. ATPase</label>
+                    <label class="choice-option"><input type="radio" name="question32" value="D"> D. Caldesmon</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="D" id="q33">
+                <h3>Câu 33. Cơ trơn không có hệ thống Sarcomere rõ ràng. Khi co cơ, tế bào thay đổi hình thái như thế nào?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question33" value="A"> A. Chỉ ngắn lại theo chiều dọc</label>
+                    <label class="choice-option"><input type="radio" name="question33" value="B"> B. Dài ra theo chiều ngang</label>
+                    <label class="choice-option"><input type="radio" name="question33" value="C"> C. Tăng đường kính</label>
+                    <label class="choice-option"><input type="radio" name="question33" value="D"> D. Giảm chiều dài theo nhiều hướng, tế bào bị xoắn lại</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="B" id="q34">
+                <h3>Câu 34. Cấu trúc nào trong cơ trơn có vai trò tương tự Vạch Z của cơ vân, làm điểm neo cho tơ cơ mỏng?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question34" value="A"> A. Vùng H</label>
+                    <label class="choice-option"><input type="radio" name="question34" value="B"> B. Thể đặc (Dense Body)</label>
+                    <label class="choice-option"><input type="radio" name="question34" value="C"> C. Túi nhỏ (Caveolae)</label>
+                    <label class="choice-option"><input type="radio" name="question34" value="D"> D. Màng tế bào</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="C" id="q35">
+                <h3>Câu 35. Loại cơ trơn nào co rút chậm, đồng bộ như một khối thống nhất nhờ có nhiều Khe liên kết (Gap Junction)?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question35" value="A"> A. Cơ trơn đa đơn vị</label>
+                    <label class="choice-option"><input type="radio" name="question35" value="B"> B. Cơ trơn liên tục</label>
+                    <label class="choice-option"><input type="radio" name="question35" value="C"> C. Cơ trơn đơn vị (Unitary/Visceral)</label>
+                    <label class="choice-option"><input type="radio" name="question35" value="D"> D. Cơ trơn vân</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="A" id="q36">
+                <h3>Câu 36. Cấu trúc **Caveolae** (túi nhỏ) trên màng tế bào cơ trơn có chức năng chính là gì?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question36" value="A"> A. Tăng diện tích bề mặt, liên quan đến vận chuyển Ca2+</label>
+                    <label class="choice-option"><input type="radio" name="question36" value="B"> B. Lưu trữ ATP</label>
+                    <label class="choice-option"><input type="radio" name="question36" value="C"> C. Giữ cố định nhân</label>
+                    <label class="choice-option"><input type="radio" name="question36" value="D"> D. Sản xuất protein co cơ</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="D" id="q37">
+                <h3>Câu 37. Trong cơ trơn, ion Canxi (Ca2+) để khởi đầu co cơ chủ yếu đến từ nguồn nào?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question37" value="A"> A. Ti thể</label>
+                    <label class="choice-option"><input type="radio" name="question37" value="B"> B. Nhân tế bào</label>
+                    <label class="choice-option"><input type="radio" name="question37" value="C"> C. Lưới cơ tương</label>
+                    <label class="choice-option"><input type="radio" name="question37" value="D"> D. Môi trường ngoại bào (thông qua kênh Ca2+)</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="D" id="q38">
+                <h3>Câu 38. Nơi tận cùng thần kinh chi phối cơ trơn tạo thành các chỗ phình chứa chất dẫn truyền thần kinh, được gọi là gì?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question38" value="A"> A. Tấm vận động</label>
+                    <label class="choice-option"><input type="radio" name="question38" value="B"> B. Synapse</label>
+                    <label class="choice-option"><input type="radio" name="question38" value="C"> C. Bộ đôi</label>
+                    <label class="choice-option"><input type="radio" name="question38" value="D"> D. Varicosity (Phình tĩnh mạch)</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="A" id="q39">
+                <h3>Câu 39. Tế bào cơ trơn ở thành mạch máu có khả năng sản xuất thêm chất nào, ngoài chức năng co cơ?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question39" value="A"> A. Sợi tạo keo (Collagen) và Elastin</label>
+                    <label class="choice-option"><input type="radio" name="question39" value="B"> B. Tế bào máu</label>
+                    <label class="choice-option"><input type="radio" name="question39" value="C"> C. Myoglobin</label>
+                    <label class="choice-option"><input type="radio" name="question39" value="D"> D. Dystrophin</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="B" id="q40">
+                <h3>Câu 40. Quá trình phosphoryl hóa chuỗi nhẹ Myosin (MLC) trong cơ trơn dẫn đến kết quả gì?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question40" value="A"> A. Myosin tách khỏi Actin</label>
+                    <label class="choice-option"><input type="radio" name="question40" value="B"> B. Đầu Myosin gắn với Actin</label>
+                    <label class="choice-option"><input type="radio" name="question40" value="C"> C. Kích hoạt bơm Ca2+</label>
+                    <label class="choice-option"><input type="radio" name="question40" value="D"> D. Giảm nồng độ Ca2+ nội bào</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="C" id="q41">
+                <h3>Câu 41. Cơ chế co cơ trơn cho phép duy trì lực co trong thời gian dài với tiêu thụ năng lượng thấp được gọi là gì?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question41" value="A"> A. Cơ chế bơm Natri-Kali</label>
+                    <label class="choice-option"><input type="radio" name="question41" value="B"> B. Chu trình chuyển hóa nhanh</label>
+                    <label class="choice-option"><input type="radio" name="question41" value="C"> C. Cơ chế chốt hãm (Latch bridge mechanism)</label>
+                    <label class="choice-option"><input type="radio" name="question41" value="D"> D. Phản xạ duỗi cơ</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="C" id="q42">
+                <h3>Câu 42. Khi tế bào cơ trơn co, nhân của tế bào thay đổi hình dạng như thế nào?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question42" value="A"> A. Trở nên phẳng và kéo dài</label>
+                    <label class="choice-option"><input type="radio" name="question42" value="B"> B. Không thay đổi</label>
+                    <label class="choice-option"><input type="radio" name="question42" value="C"> C. Xoắn lại (Corkscrew appearance)</label>
+                    <label class="choice-option"><input type="radio" name="question42" value="D"> D. Dịch chuyển về phía màng tế bào</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="D" id="q43">
+                <h3>Câu 43. Trong trường hợp tăng nhu cầu chức năng (ví dụ: tử cung khi mang thai), tế bào cơ trơn có thể tăng kích thước (Hypertrophy) nhờ cơ chế nào?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question43" value="A"> A. Hợp nhất với tế bào vệ tinh</label>
+                    <label class="choice-option"><input type="radio" name="question43" value="B"> B. Tăng số lượng nhân</label>
+                    <label class="choice-option"><input type="radio" name="question43" value="C"> C. Tăng sinh bằng trực phân</label>
+                    <label class="choice-option"><input type="radio" name="question43" value="D"> D. Tăng tổng hợp tơ cơ và bào quan</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="A" id="q44">
+                <h3>Câu 44. Tế bào cơ trơn có thể được kích thích co bằng những yếu tố nào ngoài thần kinh tự chủ?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question44" value="A"> A. Hormone, yếu tố vật lý (kéo căng), yếu tố cục bộ</label>
+                    <label class="choice-option"><input type="radio" name="question44" value="B"> B. Acetylcholine trực tiếp</label>
+                    <label class="choice-option"><input type="radio" name="question44" value="C"> C. Thần kinh vận động</label>
+                    <label class="choice-option"><input type="radio" name="question44" value="D"> D. Chỉ có ion Natri (Na+)</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="B" id="q45">
+                <h3>Câu 45. Loại cơ trơn nào co rút độc lập, cần kích thích thần kinh riêng rẽ cho từng tế bào (ví dụ: cơ dựng lông)?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question45" value="A"> A. Cơ trơn đơn vị</label>
+                    <label class="choice-option"><input type="radio" name="question45" value="B"> B. Cơ trơn đa đơn vị (Multi-unit)</label>
+                    <label class="choice-option"><input type="radio" name="question45" value="C"> C. Cơ trơn Visceral</label>
+                    <label class="choice-option"><input type="radio" name="question45" value="D"> D. Cơ trơn liên tục</label>
+                </div>
+            </div>
+            
+            <h2 style="color: #6a0000; border-bottom: 1px dashed #6a0000; padding-bottom: 5px;">IV. So sánh, Bệnh lý & Tổng hợp</h2>
+
+            <div class="question-block" data-answer="A" id="q46">
+                <h3>Câu 46. So với cơ vân và cơ tim, cơ trơn có lượng **ti thể** (Mitochondria) như thế nào?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question46" value="A"> A. Ít hơn đáng kể</label>
+                    <label class="choice-option"><input type="radio" name="question46" value="B"> B. Nhiều hơn đáng kể</label>
+                    <label class="choice-option"><input type="radio" name="question46" value="C"> C. Tương đương</label>
+                    <label class="choice-option"><input type="radio" name="question46" value="D"> D. Hoàn toàn không có</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="C" id="q47">
+                <h3>Câu 47. Cấu trúc nào có mặt trong cả cơ tim và cơ trơn nhưng vắng mặt (không cần thiết) ở cơ vân, giúp truyền tín hiệu điện thế trực tiếp?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question47" value="A"> A. Bộ ba (Triad)</label>
+                    <label class="choice-option"><input type="radio" name="question47" value="B"> B. Sarcomere</label>
+                    <label class="choice-option"><input type="radio" name="question47" value="C"> C. Khe liên kết (Gap Junction/Nối khe)</label>
+                    <label class="choice-option"><input type="radio" name="question47" value="D"> D. Tấm vận động</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="B" id="q48">
+                <h3>Câu 48. Nguồn gốc phôi thai nào là **NGOẠI LỆ** đối với mô cơ (thường là Trung bì)?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question48" value="A"> A. Cơ bám xương</label>
+                    <label class="choice-option"><input type="radio" name="question48" value="B"> B. Cơ giãn đồng tử và Cơ tuyến vú (Ngoại bì)</label>
+                    <label class="choice-option"><input type="radio" name="question48" value="C"> C. Cơ tim</label>
+                    <label class="choice-option"><input type="radio" name="question48" value="D"> D. Cơ trơn đường tiêu hóa</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="D" id="q49">
+                <h3>Câu 49. Nguyên nhân chính gây ra hiện tượng **Co cứng tử thi** (Rigor Mortis) là gì?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question49" value="A"> A. Sự phân hủy protein Actin</label>
+                    <label class="choice-option"><input type="radio" name="question49" value="B"> B. Lưới cơ tương giải phóng quá nhiều Ca2+</label>
+                    <label class="choice-option"><input type="radio" name="question49" value="C"> C. Sự phân hủy Tropomyosin</label>
+                    <label class="choice-option"><input type="radio" name="question49" value="D"> D. Thiếu ATP, khiến đầu Myosin không thể tách khỏi Actin</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="B" id="q50">
+                <h3>Câu 50. Bệnh **Nhược cơ** (Myasthenia Gravis) là bệnh tự miễn liên quan đến sự suy giảm hoạt động của cấu trúc nào?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question50" value="A"> A. Lưới cơ tương</label>
+                    <label class="choice-option"><input type="radio" name="question50" value="B"> B. Thụ thể Acetylcholine trên Tấm vận động cơ vân</label>
+                    <label class="choice-option"><input type="radio" name="question50" value="C"> C. Tế bào vệ tinh</label>
+                    <label class="choice-option"><input type="radio" name="question50" value="D"> D. Myosin Light Chain Kinase</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="C" id="q51">
+                <h3>Câu 51. Đặc điểm cấu trúc nào **chỉ** có ở tế bào cơ tim, giúp phân biệt rõ ràng với hai loại cơ còn lại?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question51" value="A"> A. Có vân ngang</label>
+                    <label class="choice-option"><input type="radio" name="question51" value="B"> B. Nhân nằm trung tâm</label>
+                    <label class="choice-option"><input type="radio" name="question51" value="C"> C. Đĩa xen (Intercalated Disc)</label>
+                    <label class="choice-option"><input type="radio" name="question51" value="D"> D. Có ti thể</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="A" id="q52">
+                <h3>Câu 52. Loại mô cơ nào KHÔNG bị chi phối bởi Hệ thần kinh tự chủ (ANS)?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question52" value="A"> A. Cơ vân (Skeletal Muscle)</label>
+                    <label class="choice-option"><input type="radio" name="question52" value="B"> B. Cơ tim</label>
+                    <label class="choice-option"><input type="radio" name="question52" value="C"> C. Cơ trơn</label>
+                    <label class="choice-option"><input type="radio" name="question52" value="D"> D. Cơ trơn đa đơn vị</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="D" id="q53">
+                <h3>Câu 53. Trong ba loại mô cơ, loại nào có khả năng tổng hợp sợi tạo keo (collagen) và elastin để sửa chữa thành mạch máu hoặc các mô liên kết khác?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question53" value="A"> A. Cơ vân</label>
+                    <label class="choice-option"><input type="radio" name="question53" value="B"> B. Cơ tim</label>
+                    <label class="choice-option"><input type="radio" name="question53" value="C"> C. Cơ vân loại I</label>
+                    <label class="choice-option"><input type="radio" name="question53" value="D"> D. Cơ trơn</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="B" id="q54">
+                <h3>Câu 54. Ống T (T-tubule) ở cơ tim lớn hơn và phân nhánh hơn ở cơ vân, điều này giúp ích gì?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question54" value="A"> A. Dự trữ nhiều ATP hơn</label>
+                    <label class="choice-option"><input type="radio" name="question54" value="B"> B. Dẫn truyền điện thế hoạt động sâu hơn vào sợi cơ</label>
+                    <label class="choice-option"><input type="radio" name="question54" value="C"> C. Tổng hợp protein co cơ</label>
+                    <label class="choice-option"><input type="radio" name="question54" value="D"> D. Tăng khả năng tái tạo tế bào</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="A" id="q55">
+                <h3>Câu 55. Protein nào chịu trách nhiệm truyền lực co cơ từ tơ cơ đến màng tế bào và nền ngoại bào, mà sự thiếu hụt nó gây ra bệnh loạn dưỡng cơ Duchenne?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question55" value="A"> A. Dystrophin</label>
+                    <label class="choice-option"><input type="radio" name="question55" value="B"> B. Titin</label>
+                    <label class="choice-option"><input type="radio" name="question55" value="C"> C. Nebulin</label>
+                    <label class="choice-option"><input type="radio" name="question55" value="D"> D. Troponin T</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="B" id="q56">
+                <h3>Câu 56. Chuỗi nhẹ Myosin (Myosin Light Chain) trong cơ vân có vai trò gì?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question56" value="A"> A. Liên kết với Ca2+</label>
+                    <label class="choice-option"><input type="radio" name="question56" value="B"> B. Ổn định cấu trúc đầu Myosin</label>
+                    <label class="choice-option"><input type="radio" name="question56" value="C"> C. Gắn vào Tropomyosin</label>
+                    <label class="choice-option"><input type="radio" name="question56" value="D"> D. Phóng thích Acetylcholine</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="C" id="q57">
+                <h3>Câu 57. Sự khác biệt chính giữa cơ trơn và cơ vân/cơ tim về cấu trúc là gì?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question57" value="A"> A. Cơ trơn không có Actin</label>
+                    <label class="choice-option"><input type="radio" name="question57" value="B"> B. Cơ trơn không có Myosin</label>
+                    <label class="choice-option"><input type="radio" name="question57" value="C"> C. Cơ trơn thiếu hệ thống T-tubule và Sarcomere có vân ngang</label>
+                    <label class="choice-option"><input type="radio" name="question57" value="D"> D. Cơ trơn có nhiều nhân</label>
+                </div>
+            </div>
+
+            <div class="question-block" data-answer="A" id="q58">
+                <h3>Câu 58. Loại sợi cơ vân nào co chậm nhất, tạo ra sức bền cao nhất, phù hợp cho việc duy trì tư thế?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question58" value="A"> A. Sợi cơ loại I (Đỏ/Oxy hóa)</label>
+                    <label class="choice-option"><input type="radio" name="question58" value="B"> B. Sợi cơ loại IIa</label>
+                    <label class="choice-option"><input type="radio" name="question58" value="C"> C. Sợi cơ loại IIb (Trắng/Đường phân)</label>
+                    <label class="choice-option"><input type="radio" name="question58" value="D"> D. Sợi cơ trung gian</label>
+                </div>
+            </div>
+            
+            <div class="question-block" data-answer="B" id="q59">
+                <h3>Câu 59. Ti thể (Mitochondria) trong tế bào cơ tim có sự sắp xếp đặc biệt nào?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question59" value="A"> A. Tập trung ở ngoại vi tế bào</label>
+                    <label class="choice-option"><input type="radio" name="question59" value="B"> B. Xếp thành hàng dọc theo các tơ cơ và tập trung ở cực nhân</label>
+                    <label class="choice-option"><input type="radio" name="question59" value="C"> C. Chỉ nằm trong Đĩa xen</label>
+                    <label class="choice-option"><input type="radio" name="question59" value="D"> D. Phân bố ngẫu nhiên</label>
+                </div>
+            </div>
+            
+            <div class="question-block" data-answer="C" id="q60">
+                <h3>Câu 60. Màng tế bào cơ (cả cơ vân, cơ tim, cơ trơn) được gọi bằng thuật ngữ mô học là gì?</h3>
+                <div class="choices-wrapper">
+                    <label class="choice-option"><input type="radio" name="question60" value="A"> A. Cytomembrane</label>
+                    <label class="choice-option"><input type="radio" name="question60" value="B"> B. Myomembrane</label>
+                    <label class="choice-option"><input type="radio" name="question60" value="C"> C. Sarcolemma</label>
+                    <label class="choice-option"><input type="radio" name="question60" value="D"> D. Endomembrane</label>
+                </div>
+            </div>
+
+            </form>
+            
+        </div>
+
+        <div id="sidebar-index">
+            
+            <button class="submit-button" onclick="submitQuiz()">CHẤM ĐIỂM BÀI LÀM</button>
+
+            <div id="results-container">
+                <p>Điểm của bạn: <span id="score">0</span> / 60</p>
+                <p id="feedback"></p>
+            </div>
+
+            <h4>Mục Lục Câu Hỏi</h4>
+            <div class="index-grid" id="question-index">
+                </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const totalQuestions = 60;
+    const correctAnswers = {
+        // Phần I: Cơ Vân (Cấu trúc và Cơ chế)
+        1: 'A', 2: 'C', 3: 'B', 4: 'C', 5: 'D',
+        6: 'B', 7: 'A', 8: 'D', 9: 'B', 10: 'D',
+        11: 'A', 12: 'B', 13: 'C', 14: 'D', 15: 'A',
+        // Phần II: Cơ Tim (Cấu trúc và Cơ chế chi tiết)
+        16: 'C', 17: 'B', 18: 'A', 19: 'D', 20: 'C',
+        21: 'A', 22: 'D', 23: 'B', 24: 'C', 25: 'A',
+        26: 'B', 27: 'D', 28: 'C', 29: 'A', 30: 'B',
+        // Phần III: Cơ Trơn (Cấu trúc và Cơ chế chi tiết)
+        31: 'C', 32: 'A', 33: 'D', 34: 'B', 35: 'C',
+        36: 'A', 37: 'D', 38: 'D', 39: 'A', 40: 'B',
+        41: 'C', 42: 'C', 43: 'D', 44: 'A', 45: 'B',
+        // Phần IV: So sánh, Bệnh lý và Tổng hợp
+        46: 'A', 47: 'C', 48: 'B', 49: 'D', 50: 'B',
+        51: 'C', 52: 'A', 53: 'D', 54: 'B', 55: 'A',
+        56: 'B', 57: 'C', 58: 'A', 59: 'B', 60: 'C'
+    };
+    
+    // Khởi tạo mục lục cố định và theo dõi câu trả lời
+    document.addEventListener('DOMContentLoaded', () => {
+        const indexContainer = document.getElementById('question-index');
+        const form = document.getElementById('quizForm');
+
+        for (let i = 1; i <= totalQuestions; i++) {
+            const indexItem = document.createElement('a');
+            indexItem.href = `#q${i}`;
+            indexItem.className = 'index-item';
+            indexItem.id = `idx-${i}`;
+            indexItem.textContent = i;
+            indexContainer.appendChild(indexItem);
+        }
+
+        // Theo dõi trạng thái đã trả lời (Tô màu cam)
+        form.addEventListener('change', (event) => {
+            if (event.target.type === 'radio') {
+                const questionNumber = event.target.name.replace('question', '');
+                const indexItem = document.getElementById(`idx-${questionNumber}`);
+                if (indexItem) {
+                    // Chỉ thêm 'answered' nếu chưa có màu chấm điểm (để tránh ghi đè)
+                    if (!indexItem.classList.contains('correct-idx') && !indexItem.classList.contains('incorrect-idx')) {
+                        indexItem.classList.add('answered');
+                    }
+                }
+            }
+        });
+    });
+
+    function submitQuiz() {
+        let score = 0;
+        const form = document.getElementById('quizForm');
+        
+        // 1. Reset classes cho các lựa chọn (Đảm bảo chỉ có màu chấm điểm)
+        const allQuestions = form.querySelectorAll('.question-block');
+        allQuestions.forEach(q => {
+            q.querySelectorAll('.choice-option').forEach(opt => {
+                opt.classList.remove('correct', 'incorrect');
+            });
+        });
+        
+        // 2. Reset và chấm điểm cho Mục Lục (index items)
+        document.querySelectorAll('.index-item').forEach(idx => {
+            idx.classList.remove('correct-idx', 'incorrect-idx', 'answered'); 
+        });
+
+        for (let i = 1; i <= totalQuestions; i++) {
+            const questionName = `question${i}`;
+            const questionBlock = document.getElementById(`q${i}`);
+            const indexItem = document.getElementById(`idx-${i}`);
+            
+            const userAnswer = form.elements[questionName] ? form.elements[questionName].value : null; 
+            const correctAnswer = correctAnswers[i];
+            
+            // Xử lý logic chấm điểm và tô màu
+            if (userAnswer) {
+                if (userAnswer === correctAnswer) {
+                    score++;
+                    indexItem.classList.add('correct-idx'); // Màu Xanh (Đúng)
+                    // Tô màu đáp án đúng
+                    questionBlock.querySelectorAll(`input[value="${userAnswer}"]`).forEach(input => {
+                        input.closest('.choice-option').classList.add('correct');
+                    });
+                } else {
+                    indexItem.classList.add('incorrect-idx'); // Màu Đỏ (Sai)
+                    // Tô màu đáp án sai đã chọn (Đỏ)
+                    questionBlock.querySelectorAll(`input[value="${userAnswer}"]`).forEach(input => {
+                        input.closest('.choice-option').classList.add('incorrect');
+                    });
+                    // Tô màu đáp án đúng (Xanh)
+                    questionBlock.querySelectorAll(`input[value="${correctAnswer}"]`).forEach(input => {
+                        input.closest('.choice-option').classList.add('correct');
+                    });
+                }
+            } else {
+                // Nếu chưa trả lời, chỉ tô màu đáp án đúng
+                questionBlock.querySelectorAll(`input[value="${correctAnswer}"]`).forEach(input => {
+                    input.closest('.choice-option').classList.add('correct');
+                });
+                // Giữ index item không màu (đã remove hết ở bước 2)
+            }
+        }
+
+        // 3. Hiển thị kết quả
+        const resultsContainer = document.getElementById('results-container');
+        document.getElementById('score').textContent = score;
+        const percentage = (score / totalQuestions) * 100;
+        let feedbackText = '';
+
+        if (percentage >= 90) {
+            feedbackText = "Xuất sắc! Kiến thức chuyên sâu về Mô Cơ của bạn cực kỳ vững vàng. 💪";
+        } else if (percentage >= 75) {
+            feedbackText = "Rất tốt! Bạn đã nắm vững hầu hết kiến thức siêu vi và cơ chế co cơ. 🌟";
+        } else if (percentage >= 50) {
+            feedbackText = "Khá tốt. Cần ôn tập thêm các cơ chế phân tử và các loại sợi cơ. 📚";
+        } else {
+            feedbackText = "Cần nỗ lực hơn. Hãy xem lại các khái niệm cơ bản về cấu tạo và cơ chế co cơ nhé. 📖";
+        }
+
+        document.getElementById('feedback').textContent = feedbackText;
+        resultsContainer.style.display = 'block';
+
+        // Cuộn trang lên để nhìn thấy ngay kết quả ở sidebar
+        const sidebar = document.getElementById('sidebar-index');
+        if (sidebar) {
+            sidebar.scrollIntoView({ behavior: 'smooth' });
+        }
+    }
+</script>
+</body>
+</html>
